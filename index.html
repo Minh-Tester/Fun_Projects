@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Super App Cá Nhân - Phiên bản 3</title>
+  <title>Super App Cá Nhân - Phiên bản 4</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     * {
@@ -28,7 +28,6 @@
       gap: 16px;
     }
 
-    /* Thanh điều hướng chung cho Super App */
     .super-nav {
       background: #ffffff;
       border-radius: 16px;
@@ -75,7 +74,6 @@
       display: flex;
     }
 
-    /* Thẻ chung & Tổng quan */
     .hero-card {
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       color: #ffffff;
@@ -163,6 +161,87 @@
       background: #0f172a;
       color: #ffffff;
       border-color: #0f172a;
+    }
+
+    /* Đồng bộ Google Sheet */
+    .sync-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sync-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .sync-pill.connected {
+      background: #ecfdf5;
+      color: #059669;
+    }
+
+    .sync-pill.error {
+      background: #fef2f2;
+      color: #dc2626;
+    }
+
+    .sync-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .sync-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .sync-save-btn {
+      flex: 1;
+      background-color: #0f172a;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sync-save-btn:hover {
+      background-color: #1e293b;
+    }
+
+    .sync-now-btn {
+      background-color: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sync-now-btn:hover {
+      background-color: #dbeafe;
+    }
+
+    .sync-hint {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-top: 10px;
+      line-height: 1.45;
     }
 
     /* Ví Cá Nhân */
@@ -569,7 +648,6 @@
       background-color: #e2e8f0;
     }
 
-    /* Giao diện điện thoại: thanh điều hướng cố định ở đáy */
     @media (max-width: 640px) {
       body {
         padding-bottom: 88px;
@@ -583,7 +661,7 @@
         border: 1px solid #e2e8f0;
         box-shadow: 0 8px 25px rgba(15, 23, 42, 0.14);
       }
-      .hub-grid, .tx-form {
+      .hub-grid, .tx-form, .sync-form {
         grid-template-columns: 1fr;
       }
       .balance-amount {
@@ -605,10 +683,10 @@
       <section class="hero-card">
         <div class="header-top">
           <span class="app-title">Super App Cá Nhân</span>
-          <span class="app-badge">Bản 3 • Web & Mobile</span>
+          <span class="app-badge">Bản 4 • Đồng bộ Google Sheet</span>
         </div>
         <p class="hero-sub">
-          Trung tâm quản lý tài chính và thói quen hằng ngày của bạn. Chọn một phân hệ bên dưới hoặc dùng thanh điều hướng để chuyển nhanh.
+          Trung tâm quản lý tài chính và thói quen hằng ngày của bạn. Kết nối với Google Sheet ở bên dưới để tự động đồng bộ giữa điện thoại và máy tính.
         </p>
       </section>
 
@@ -631,6 +709,44 @@
           <button type="button" class="hub-btn" data-jump="habits">Mở Thói Quen →</button>
         </section>
       </div>
+
+      <section class="card">
+        <div class="sync-header">
+          <h2 class="card-title" style="margin-bottom: 0;">☁️ Đồng bộ Google Sheet</h2>
+          <span class="sync-pill" id="sync-status-pill">Chưa kết nối</span>
+        </div>
+
+        <form class="sync-form" id="sync-form">
+          <div class="form-group full-width">
+            <label for="sync-url">Đường link Web App (kết thúc bằng /exec)</label>
+            <input
+              type="url"
+              id="sync-url"
+              placeholder="https://script.google.com/macros/s/.../exec"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="form-group full-width">
+            <label for="sync-key">Mật khẩu bí mật (SECRET_KEY)</label>
+            <input
+              type="password"
+              id="sync-key"
+              placeholder="Nhập mật khẩu bạn đã đặt trong Apps Script..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="sync-actions">
+            <button type="submit" class="sync-save-btn">Lưu & Kết nối</button>
+            <button type="button" class="sync-now-btn" id="sync-now-btn">↻ Tải lại từ Sheet</button>
+          </div>
+        </form>
+
+        <p class="sync-hint">
+          Mẹo: Chỉ cần nhập cùng 1 đường link và mật khẩu này trên cả điện thoại và máy tính, mọi thay đổi sẽ tự động đồng bộ vào Google Sheet của bạn.
+        </p>
+      </section>
     </main>
 
     <!-- TAB 2: VÍ CÁ NHÂN -->
@@ -733,7 +849,7 @@
         <ul class="habit-list" id="habit-list"></ul>
 
         <div class="footer-actions">
-          <span class="save-status">Tự động lưu trên trình duyệt</span>
+          <span class="save-status">Tự động lưu trên máy & Google Sheet</span>
           <button type="button" class="next-day-btn" id="next-day-btn">Sang ngày mới ⏭</button>
         </div>
       </section>
@@ -743,6 +859,7 @@
   <script>
     const TX_STORAGE_KEY = "personal_expense_tracker_v1";
     const HABIT_STORAGE_KEY = "habit_tracker_data_v3";
+    const SYNC_STORAGE_KEY = "superapp_gsheet_config_v1";
 
     const defaultTransactions = [
       { id: 1, type: "income", amount: 15000000, category: "Lương & Thưởng", note: "Lương tháng này", date: "Hôm nay" },
@@ -766,6 +883,7 @@
       lastDate: new Date().toDateString(),
       habits: defaultHabits
     };
+    let syncConfig = { url: "", key: "" };
 
     // --- ĐIỀU HƯỚNG SUPER APP ---
     const navButtons = document.querySelectorAll(".nav-btn");
@@ -793,6 +911,125 @@
       btn.addEventListener("click", () => switchTab(btn.dataset.jump));
     });
 
+    // --- ĐỒNG BỘ GOOGLE SHEET ---
+    const syncFormEl = document.getElementById("sync-form");
+    const syncUrlEl = document.getElementById("sync-url");
+    const syncKeyEl = document.getElementById("sync-key");
+    const syncStatusPillEl = document.getElementById("sync-status-pill");
+    const syncNowBtnEl = document.getElementById("sync-now-btn");
+
+    function setSyncStatus(text, statusType) {
+      syncStatusPillEl.textContent = text;
+      syncStatusPillEl.className = "sync-pill" + (statusType ? ` ${statusType}` : "");
+    }
+
+    function loadSyncConfig() {
+      try {
+        const raw = localStorage.getItem(SYNC_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.url && parsed.key) {
+            syncConfig = parsed;
+            syncUrlEl.value = syncConfig.url;
+            syncKeyEl.value = syncConfig.key;
+            return true;
+          }
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function saveSyncConfig() {
+      try {
+        localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(syncConfig));
+      } catch (e) {}
+    }
+
+    async function pushToCloud() {
+      if (!syncConfig.url || !syncConfig.key) return;
+      setSyncStatus("Đang lưu lên Sheet...", "");
+      try {
+        const res = await fetch(syncConfig.url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            key: syncConfig.key,
+            transactions: transactions,
+            habitState: habitState
+          })
+        });
+        const data = await res.json();
+        if (data.error) {
+          setSyncStatus("Lỗi: " + data.error, "error");
+        } else {
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, "0");
+          const mm = String(now.getMinutes()).padStart(2, "0");
+          setSyncStatus(`Đã đồng bộ lúc ${hh}:${mm}`, "connected");
+        }
+      } catch (err) {
+        setSyncStatus("Không kết nối được Sheet", "error");
+      }
+    }
+
+    async function pullFromCloud(pushIfEmpty) {
+      if (!syncConfig.url || !syncConfig.key) return;
+      setSyncStatus("Đang tải từ Sheet...", "");
+      try {
+        const sep = syncConfig.url.includes("?") ? "&" : "?";
+        const res = await fetch(`${syncConfig.url}${sep}key=${encodeURIComponent(syncConfig.key)}`);
+        const data = await res.json();
+        if (data.error) {
+          setSyncStatus("Lỗi: " + data.error, "error");
+          return;
+        }
+
+        if (Array.isArray(data.transactions)) {
+          transactions = data.transactions;
+          saveTransactionsLocal();
+        }
+        if (data.habitState && Array.isArray(data.habitState.habits)) {
+          habitState = data.habitState;
+          saveHabitsLocal();
+        }
+
+        if (!data.transactions && !data.habitState && pushIfEmpty) {
+          await pushToCloud();
+        } else {
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, "0");
+          const mm = String(now.getMinutes()).padStart(2, "0");
+          setSyncStatus(`Đã đồng bộ lúc ${hh}:${mm}`, "connected");
+        }
+
+        renderWallet();
+        renderHabits();
+      } catch (err) {
+        setSyncStatus("Không tải được từ Sheet", "error");
+      }
+    }
+
+    syncFormEl.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const url = syncUrlEl.value.trim();
+      const key = syncKeyEl.value.trim();
+      if (!url || !key) {
+        setSyncStatus("Vui lòng nhập đủ link & mật khẩu", "error");
+        return;
+      }
+      syncConfig = { url, key };
+      saveSyncConfig();
+      await pullFromCloud(true);
+    });
+
+    syncNowBtnEl.addEventListener("click", () => {
+      if (!syncConfig.url || !syncConfig.key) {
+        setSyncStatus("Chưa lưu link & mật khẩu", "error");
+        return;
+      }
+      pullFromCloud(false);
+    });
+
     // --- PHÂN HỆ 1: VÍ CÁ NHÂN ---
     const balanceEl = document.getElementById("balance-amount");
     const totalIncomeEl = document.getElementById("total-income");
@@ -814,7 +1051,7 @@
       return amount.toLocaleString("vi-VN") + " ₫";
     }
 
-    function loadTransactions() {
+    function loadTransactionsLocal() {
       try {
         const raw = localStorage.getItem(TX_STORAGE_KEY);
         if (raw) {
@@ -828,10 +1065,15 @@
       transactions = [...defaultTransactions];
     }
 
-    function saveTransactions() {
+    function saveTransactionsLocal() {
       try {
         localStorage.setItem(TX_STORAGE_KEY, JSON.stringify(transactions));
       } catch (e) {}
+    }
+
+    function saveTransactions() {
+      saveTransactionsLocal();
+      pushToCloud();
     }
 
     function setTransactionType(type) {
@@ -1004,7 +1246,7 @@
     const hubHabitProgressEl = document.getElementById("hub-habit-progress");
     const hubHabitDayEl = document.getElementById("hub-habit-day");
 
-    function loadHabits() {
+    function loadHabitsLocal() {
       try {
         const raw = localStorage.getItem(HABIT_STORAGE_KEY);
         if (raw) {
@@ -1020,10 +1262,15 @@
       } catch (e) {}
     }
 
-    function saveHabits() {
+    function saveHabitsLocal() {
       try {
         localStorage.setItem(HABIT_STORAGE_KEY, JSON.stringify(habitState));
       } catch (e) {}
+    }
+
+    function saveHabits() {
+      saveHabitsLocal();
+      pushToCloud();
     }
 
     function advanceToNextDay(newDateString) {
@@ -1128,10 +1375,14 @@
     });
 
     // Khởi chạy toàn bộ Super App
-    loadTransactions();
-    loadHabits();
+    loadTransactionsLocal();
+    loadHabitsLocal();
     renderWallet();
     renderHabits();
+
+    if (loadSyncConfig()) {
+      pullFromCloud(false);
+    }
   </script>
 </body>
 </html>
