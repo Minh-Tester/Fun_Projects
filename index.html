@@ -1223,8 +1223,8 @@
         <section class="hub-card">
           <div>
             <div class="hub-label">💰 Ví Cá Nhân</div>
-            <div class="hub-value" id="hub-balance">0 ₫</div>
-            <div class="hub-meta" id="hub-expense-meta">Tổng chi: 0 ₫</div>
+            <div class="hub-value" id="hub-balance">0 VND</div>
+            <div class="hub-meta" id="hub-expense-meta">Tổng chi: 0 VND</div>
           </div>
           <button type="button" class="hub-btn" data-jump="wallet">Mở Ví Cá Nhân →</button>
         </section>
@@ -1232,7 +1232,7 @@
         <section class="hub-card">
           <div>
             <div class="hub-label">🏦 Quỹ Tiết Kiệm</div>
-            <div class="hub-value" id="hub-savings-total">0 ₫</div>
+            <div class="hub-value" id="hub-savings-total">0 VND</div>
             <div class="hub-meta" id="hub-savings-meta">0 mục tiêu đang tích lũy</div>
           </div>
           <button type="button" class="hub-btn" data-jump="savings">Mở Quỹ Tiết Kiệm →</button>
@@ -1296,17 +1296,17 @@
         </div>
         <div class="balance-label">Số dư hiện tại</div>
         <div class="balance-row">
-          <div class="balance-amount" id="balance-amount">0 ₫</div>
+          <div class="balance-amount" id="balance-amount">0 VND</div>
           <button type="button" class="eye-btn" id="btn-toggle-privacy" title="Ẩn/hiện số dư">👁️</button>
         </div>
         <div class="summary-grid">
           <div class="summary-item">
             <span>Tổng thu</span>
-            <strong class="income-text" id="total-income">0 ₫</strong>
+            <strong class="income-text" id="total-income">0 VND</strong>
           </div>
           <div class="summary-item">
             <span>Tổng chi</span>
-            <strong class="expense-text" id="total-expense">0 ₫</strong>
+            <strong class="expense-text" id="total-expense">0 VND</strong>
           </div>
         </div>
       </section>
@@ -1383,8 +1383,8 @@
           <div class="budget-fill" id="budget-fill"></div>
         </div>
         <div class="budget-meta">
-          <span id="budget-spent-text">Đã chi: 0 ₫</span>
-          <span id="budget-status-text">Còn lại: 0 ₫</span>
+          <span id="budget-spent-text">Đã chi: 0 VND</span>
+          <span id="budget-status-text">Còn lại: 0 VND</span>
         </div>
       </section>
 
@@ -1458,7 +1458,7 @@
           <span class="app-badge">Tích lũy thông minh</span>
         </div>
         <div class="balance-label">Tổng tiền đã tích lũy</div>
-        <div class="balance-amount" id="savings-total-amount">0 ₫</div>
+        <div class="balance-amount" id="savings-total-amount">0 VND</div>
         <div class="summary-grid">
           <div class="summary-item">
             <span>Số hũ mục tiêu</span>
@@ -1696,7 +1696,9 @@
             key: syncConfig.key,
             transactions: transactions,
             habitState: habitState,
-            savingsGoals: savingsGoals
+            savingsGoals: savingsGoals,
+            monthlyBudget: monthlyBudget,
+            categories: categories
           })
         });
         const data = await res.json();
@@ -1736,6 +1738,18 @@
         if (Array.isArray(data.savingsGoals)) {
           savingsGoals = data.savingsGoals;
           saveSavingsLocal();
+        }
+        if (typeof data.monthlyBudget === "number" && data.monthlyBudget > 0) {
+          monthlyBudget = data.monthlyBudget;
+          budgetInputEl.value = monthlyBudget.toLocaleString("en-US");
+          try {
+            localStorage.setItem(BUDGET_STORAGE_KEY, String(monthlyBudget));
+          } catch (e) {}
+        }
+        if (data.categories && Array.isArray(data.categories.expense) && Array.isArray(data.categories.income)) {
+          categories = data.categories;
+          saveCategories();
+          renderCategoryOptions();
         }
 
         if (!data.transactions && !data.habitState && pushIfEmpty) {
@@ -1816,11 +1830,11 @@
     const chartCanvasEl = document.getElementById("expense-chart");
 
     function formatVND(amount) {
-      return amount.toLocaleString("en-US") + " ₫";
+      return amount.toLocaleString("en-US") + " VND";
     }
 
     function displayMoney(amount) {
-      return isBalanceHidden ? "•••••••• ₫" : formatVND(amount);
+      return isBalanceHidden ? "•••••••• VND" : formatVND(amount);
     }
 
     function loadPrivacyAndBudget() {
@@ -2494,6 +2508,7 @@
       if (!categories[currentType].includes(name)) {
         categories[currentType].push(name);
         saveCategories();
+        pushToCloud();
       }
       renderCategoryOptions(name);
       newCatBoxEl.classList.remove("open");
@@ -2529,6 +2544,7 @@
       try {
         localStorage.setItem(BUDGET_STORAGE_KEY, String(monthlyBudget));
       } catch (e) {}
+      pushToCloud();
       renderWallet();
     });
 
