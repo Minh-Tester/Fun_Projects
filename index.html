@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Super App Cá Nhân - Phiên bản 7</title>
+  <title>Super App Cá Nhân - Phiên bản 11</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     * {
@@ -1195,6 +1195,736 @@
       background: rgba(16, 185, 129, 0.18);
       color: #34d399;
     }
+    /* Sức khỏe tài chính */
+    .health-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .health-badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #059669;
+    }
+
+    .health-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .health-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .health-box span {
+      display: block;
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+
+    .health-box strong {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    /* === LƯỚI NHIỆT KỶ LUẬT 365 NGÀY (HEATMAP) === */
+    .heatmap-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .heatmap-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .heatmap-layout {
+      display: flex;
+      gap: 6px;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .heatmap-weekdays {
+      display: grid;
+      grid-template-rows: 16px repeat(7, 11px);
+      gap: 3px;
+      font-size: 0.65rem;
+      color: #64748b;
+      font-weight: 600;
+      line-height: 11px;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .heatmap-scroll {
+      overflow-x: auto;
+      flex: 1;
+      padding-bottom: 4px;
+    }
+
+    .heatmap-months {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 11px;
+      gap: 3px;
+      height: 16px;
+      margin-bottom: 3px;
+      font-size: 0.65rem;
+      color: #64748b;
+      font-weight: 600;
+      line-height: 16px;
+    }
+
+    .heatmap-month-label {
+      white-space: nowrap;
+      overflow: visible;
+    }
+
+    .heatmap-grid {
+      display: grid;
+      grid-template-rows: repeat(7, 11px);
+      grid-auto-flow: column;
+      grid-auto-columns: 11px;
+      gap: 3px;
+    }
+
+    .heatmap-cell {
+      width: 11px;
+      height: 11px;
+      padding: 0;
+      border-radius: 2px;
+      background: #e2e8f0;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .heatmap-cell:hover {
+      transform: scale(1.25);
+      z-index: 2;
+    }
+
+    .heatmap-cell.empty-pad {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .heatmap-cell.lv-1 { background: #bbf7d0; }
+    .heatmap-cell.lv-2 { background: #4ade80; }
+    .heatmap-cell.lv-3 { background: #16a34a; }
+    .heatmap-cell.lv-4 { background: #15803d; }
+
+    .heatmap-cell.today {
+      outline: 2px solid #2563eb;
+      outline-offset: 0px;
+    }
+
+    .heatmap-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+
+    .heatmap-legend {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .heatmap-legend-box {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    body.dark-mode .heatmap-badge {
+      background: rgba(22, 163, 74, 0.22);
+      color: #86efac;
+    }
+
+    body.dark-mode .heatmap-cell {
+      background: #0f172a;
+      border-color: #334155;
+      color: #94a3b8;
+    }
+
+    body.dark-mode .heatmap-cell.lv-1 { background: #064e3b; color: #a7f3d0; }
+    body.dark-mode .heatmap-cell.lv-2 { background: #047857; color: #ecfdf5; }
+    body.dark-mode .heatmap-cell.lv-3 { background: #10b981; color: #052e16; }
+    body.dark-mode .heatmap-cell.lv-4 { background: #34d399; color: #052e16; }
+
+    body.dark-mode .heatmap-cell.today {
+      outline-color: #60a5fa;
+    }
+
+    body.dark-mode .heatmap-footer,
+    body.dark-mode .heatmap-weekdays,
+    body.dark-mode .heatmap-months {
+      color: #94a3b8;
+    }
+
+    .health-advice {
+      font-size: 0.85rem;
+      color: #475569;
+      line-height: 1.45;
+    }
+
+    body.dark-mode .health-box {
+      background: #0f172a;
+      border-color: #334155;
+    }
+
+    body.dark-mode .health-box span,
+    body.dark-mode .health-advice {
+      color: #94a3b8;
+    }
+
+    body.dark-mode .health-box strong {
+      color: #f1f5f9;
+    }
+
+    @media (max-width: 520px) {
+      .health-metrics {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* === NÂNG CẤP TAB THÓI QUEN (4 TÍNH NĂNG KHOA HỌC) === */
+    .habit-xp-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .xp-badges {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .level-badge {
+      background: #eef2ff;
+      color: #4338ca;
+      border: 1px solid #c7d2fe;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .xp-badge {
+      background: #fefce8;
+      color: #a16207;
+      border: 1px solid #fde047;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .habit-progress-wrap {
+      margin-bottom: 14px;
+    }
+
+    .habit-progress-track {
+      width: 100%;
+      height: 10px;
+      background: #d1fae5;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .habit-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #10b981;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .habit-celebrate {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #059669;
+      margin-top: 6px;
+      display: none;
+    }
+
+    .habit-celebrate.show {
+      display: block;
+    }
+
+    .add-habit-grid {
+      display: grid;
+      grid-template-columns: 1fr 140px;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .add-habit-grid .cue-row {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 8px;
+    }
+
+    .habit-item {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .habit-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .habit-top-row .habit-left {
+      flex: 1 1 200px;
+      flex-wrap: wrap;
+      gap: 6px 8px;
+    }
+
+    .habit-top-row .habit-name {
+      word-break: normal;
+      overflow-wrap: break-word;
+      line-height: 1.35;
+    }
+
+    .habit-top-row .habit-right {
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    .mood-note-row {
+      flex-wrap: wrap;
+    }
+
+    .mood-note-row input {
+      flex: 1 1 180px;
+      min-width: 0;
+    }
+
+    .add-habit-grid input,
+    .add-habit-grid select {
+      min-width: 0;
+    }
+
+    .habit-freq-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .habit-cue-line {
+      font-size: 0.8rem;
+      color: #64748b;
+      padding-left: 32px;
+    }
+
+    .habit-bottom-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-left: 32px;
+      flex-wrap: wrap;
+    }
+
+    .week-dots {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .week-day-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      min-width: 28px;
+    }
+
+    .week-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      background: #e2e8f0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #ffffff;
+    }
+
+    .week-day-label {
+      font-size: 0.65rem;
+      color: #64748b;
+      font-weight: 600;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    body.dark-mode .week-day-label {
+      color: #94a3b8;
+    }
+
+    .week-dot.done {
+      background: #10b981;
+    }
+
+    .week-dot.today {
+      outline: 2px solid #2563eb;
+      outline-offset: 1px;
+    }
+
+    .habit-stats-meta {
+      font-size: 0.78rem;
+      color: #475569;
+      font-weight: 600;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    body.dark-mode .level-badge {
+      background: rgba(99, 102, 241, 0.2);
+      border-color: #6366f1;
+      color: #c7d2fe;
+    }
+
+    body.dark-mode .xp-badge {
+      background: rgba(234, 179, 8, 0.16);
+      border-color: #eab308;
+      color: #fde047;
+    }
+
+    body.dark-mode .habit-progress-track {
+      background: #1e293b;
+    }
+
+    body.dark-mode .habit-freq-pill {
+      background: #1e293b;
+      border-color: #334155;
+      color: #cbd5e1;
+    }
+
+    body.dark-mode .habit-cue-line,
+    body.dark-mode .habit-stats-meta {
+      color: #94a3b8;
+    }
+
+    body.dark-mode .week-dot {
+      background: #334155;
+    }
+
+    body.dark-mode .week-dot.done {
+      background: #10b981;
+    }
+
+    @media (max-width: 520px) {
+      .add-habit-grid {
+        grid-template-columns: 1fr;
+      }
+      .habit-bottom-row,
+      .habit-cue-line {
+        padding-left: 0;
+      }
+    }
+    /* === NÂNG CẤP THÓI QUEN V2: BUỔI, ĐẾM/TIMER, BỎ QUA, TÂM TRẠNG === */
+    .period-filter-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .timer-sound-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+      color: #475569;
+    }
+
+    .timer-sound-bar label {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .timer-sound-bar select {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.82rem;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: inherit;
+    }
+
+    .timer-test-btn {
+      background: #ede9fe;
+      color: #6d28d9;
+      border: 1px solid #ddd6fe;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .timer-test-btn:hover {
+      background: #ddd6fe;
+    }
+
+    .habit-extra-inputs {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .habit-item.skipped {
+      opacity: 0.72;
+      background: #fffbeb;
+      border-color: #fcd34d;
+    }
+
+    .habit-action-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .habit-count-btn {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .habit-count-btn:hover {
+      background: #dbeafe;
+    }
+
+    .habit-timer-btn {
+      background: #f5f3ff;
+      color: #6d28d9;
+      border: 1px solid #ddd6fe;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .habit-timer-btn.running {
+      background: #7c3aed;
+      color: #ffffff;
+      border-color: #7c3aed;
+    }
+
+    .habit-skip-btn {
+      background: transparent;
+      border: 1px solid #cbd5e1;
+      color: #64748b;
+      border-radius: 7px;
+      padding: 3px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .habit-skip-btn.active {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #b45309;
+    }
+
+    .week-dot.skipped {
+      background: #fbbf24;
+      color: #78350f;
+    }
+
+    .mood-box {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .mood-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 10px 0;
+    }
+
+    .mood-btn {
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mood-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .mood-btn.active {
+      background: #eff6ff;
+      border-color: #2563eb;
+      color: #1d4ed8;
+    }
+
+    .mood-note-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .mood-save-btn {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mood-saved-msg {
+      font-size: 0.78rem;
+      color: #059669;
+      margin-top: 6px;
+      min-height: 16px;
+    }
+
+    body.dark-mode .habit-item.skipped {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: #d97706;
+    }
+
+    body.dark-mode .habit-count-btn {
+      background: rgba(37, 99, 235, 0.2);
+      border-color: #3b82f6;
+      color: #93c5fd;
+    }
+
+    body.dark-mode .habit-timer-btn {
+      background: rgba(124, 58, 237, 0.2);
+      border-color: #8b5cf6;
+      color: #c4b5fd;
+    }
+
+    body.dark-mode .timer-sound-bar {
+      background: #0f172a;
+      border-color: #334155;
+      color: #cbd5e1;
+    }
+
+    body.dark-mode .timer-sound-bar select {
+      background: #1e293b;
+      border-color: #475569;
+      color: #f1f5f9;
+    }
+
+    body.dark-mode .timer-test-btn {
+      background: rgba(124, 58, 237, 0.25);
+      border-color: #8b5cf6;
+      color: #ddd6fe;
+    }
+
+    body.dark-mode .habit-skip-btn {
+      border-color: #475569;
+      color: #94a3b8;
+    }
+
+    body.dark-mode .mood-box {
+      border-top-color: #334155;
+    }
+
+    body.dark-mode .mood-btn {
+      background: #0f172a;
+      border-color: #334155;
+      color: #cbd5e1;
+    }
+
+    body.dark-mode .mood-btn.active {
+      background: rgba(37, 99, 235, 0.22);
+      border-color: #3b82f6;
+      color: #93c5fd;
+    }
+
+    body.dark-mode .mood-save-btn {
+      background: #2563eb;
+    }
+
+    @media (max-width: 520px) {
+      .habit-extra-inputs {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1247,6 +1977,59 @@
           <button type="button" class="hub-btn" data-jump="habits">Mở Thói Quen →</button>
         </section>
       </div>
+
+      <section class="card">
+        <div class="health-header">
+          <h2 class="card-title" style="margin-bottom: 0;" id="health-title">📈 Sức khỏe Tài chính</h2>
+          <span class="health-badge" id="health-badge">Đang tính...</span>
+        </div>
+        <div class="health-metrics">
+          <div class="health-box">
+            <span>Tỷ lệ tiết kiệm tháng này</span>
+            <strong id="health-savings-rate">0%</strong>
+          </div>
+          <div class="health-box">
+            <span>Chi trung bình / ngày</span>
+            <strong id="health-daily-avg">0 VND</strong>
+          </div>
+        </div>
+        <p class="health-advice" id="health-advice">Đang phân tích dữ liệu tháng hiện tại...</p>
+      </section>
+
+      <section class="card">
+        <div class="heatmap-header">
+          <h2 class="card-title" style="margin-bottom: 0;">🟩 Lưới Nhiệt Kỷ luật 365 ngày</h2>
+          <span class="heatmap-badge" id="heatmap-summary-badge">0 / 365 ngày tích cực</span>
+        </div>
+        <div class="heatmap-layout">
+          <div class="heatmap-weekdays" aria-hidden="true">
+            <span></span>
+            <span>T2</span>
+            <span></span>
+            <span>T4</span>
+            <span></span>
+            <span>T6</span>
+            <span></span>
+            <span>CN</span>
+          </div>
+          <div class="heatmap-scroll" id="heatmap-scroll">
+            <div class="heatmap-months" id="habit-heatmap-months"></div>
+            <div class="heatmap-grid" id="habit-heatmap-grid"></div>
+          </div>
+        </div>
+        <div class="heatmap-footer">
+          <span id="heatmap-detail-text">Chạm vào từng ô để xem chi tiết ngày</span>
+          <div class="heatmap-legend">
+            <span>Ít</span>
+            <span class="heatmap-legend-box" style="background: #e2e8f0;"></span>
+            <span class="heatmap-legend-box" style="background: #bbf7d0;"></span>
+            <span class="heatmap-legend-box" style="background: #4ade80;"></span>
+            <span class="heatmap-legend-box" style="background: #16a34a;"></span>
+            <span class="heatmap-legend-box" style="background: #15803d;"></span>
+            <span>100%</span>
+          </div>
+        </div>
+      </section>
 
       <section class="card">
         <div class="sync-header">
@@ -1516,26 +2299,116 @@
     <main class="tab-panel" id="tab-habits">
       <section class="card">
         <div class="habit-header">
-          <h2 class="card-title" style="margin-bottom: 0;">Thói quen hằng ngày</h2>
+          <h2 class="card-title" style="margin-bottom: 0;">Thói quen & Kỷ luật</h2>
           <span class="day-badge" id="day-badge">Ngày 1</span>
         </div>
 
-        <form class="add-habit-form" id="add-habit-form">
+        <div class="habit-xp-row">
+          <div class="xp-badges">
+            <span class="level-badge" id="habit-level-badge">🏅 Cấp 1</span>
+            <span class="xp-badge" id="habit-xp-badge">⚡ 0 XP</span>
+          </div>
+          <span class="save-status" style="font-size: 0.78rem;">Quy tắc: Đừng bỏ lỡ 2 ngày liên tiếp</span>
+        </div>
+
+        <div class="progress-box habit-progress-wrap" style="display: block;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="progress-label">Tiến độ hôm nay</span>
+            <span class="progress-count" id="progress-text">0 / 3 (0%)</span>
+          </div>
+          <div class="habit-progress-track">
+            <div class="habit-progress-fill" id="habit-progress-fill"></div>
+          </div>
+          <div class="habit-celebrate" id="habit-celebrate">🎉 Xuất sắc! Bạn đã hoàn thành 100% mục tiêu hôm nay (+20 XP thưởng)!</div>
+        </div>
+
+        <form class="add-habit-grid" id="add-habit-form">
           <input
             type="text"
             id="habit-input"
-            placeholder="Nhập thói quen mới (vd: Ngồi thiền 10 phút)..."
+            placeholder="Tên thói quen mới (vd: Uống 8 ly nước, Đọc sách)..."
             autocomplete="off"
+            required
           />
-          <button type="submit" class="add-habit-btn">Thêm</button>
+          <select id="habit-freq" aria-label="Tần suất">
+            <option value="daily">Hằng ngày</option>
+            <option value="weekly5">5 buổi/tuần</option>
+            <option value="weekly3">3 buổi/tuần</option>
+          </select>
+          <div class="habit-extra-inputs">
+            <select id="habit-period" aria-label="Buổi trong ngày">
+              <option value="morning">🌅 Buổi sáng</option>
+              <option value="afternoon">☀️ Buổi chiều</option>
+              <option value="evening">🌙 Buổi tối</option>
+              <option value="anytime" selected>📌 Cả ngày</option>
+            </select>
+            <select id="habit-type" aria-label="Kiểu theo dõi">
+              <option value="check">✓ Đánh dấu (Có/Không)</option>
+              <option value="count">🔢 Đếm số lượng (+1)</option>
+              <option value="timer">⏱️ Đồng hồ đếm ngược</option>
+            </select>
+          </div>
+          <div class="cue-row" id="habit-target-row" style="display: none;">
+            <input
+              type="number"
+              id="habit-target-val"
+              min="1"
+              value="8"
+              placeholder="Mục tiêu (số lần hoặc số phút)..."
+            />
+          </div>
+          <div class="cue-row">
+            <input
+              type="text"
+              id="habit-cue"
+              placeholder="Ngữ cảnh kích hoạt (tùy chọn, vd: Sau khi uống cà phê sáng)..."
+              autocomplete="off"
+            />
+            <button type="submit" class="add-habit-btn">Thêm</button>
+          </div>
         </form>
 
-        <div class="progress-box">
-          <span class="progress-label">Tiến độ hôm nay</span>
-          <span class="progress-count" id="progress-text">0 / 3</span>
+        <div class="period-filter-row" id="period-filter-row">
+          <button type="button" class="filter-pill-btn active" data-period="all">Tất cả</button>
+          <button type="button" class="filter-pill-btn" data-period="morning">🌅 Sáng</button>
+          <button type="button" class="filter-pill-btn" data-period="afternoon">☀️ Chiều</button>
+          <button type="button" class="filter-pill-btn" data-period="evening">🌙 Tối</button>
+        </div>
+
+        <div class="timer-sound-bar" id="timer-sound-bar">
+          <label for="timer-sound-select">🔔 Chuông hết giờ:</label>
+          <select id="timer-sound-select" aria-label="Chọn kiểu chuông">
+            <option value="chime">Chuông nhẹ (2 nốt)</option>
+            <option value="bell">Chuông thiền (Ngân vang)</option>
+            <option value="digital">Bíp rõ nét (3 hồi)</option>
+            <option value="fanfare">Hợp âm vui tươi</option>
+            <option value="mute">Tắt tiếng</option>
+          </select>
+          <select id="timer-volume-select" aria-label="Âm lượng chuông">
+            <option value="0.45">Âm lượng: Vừa</option>
+            <option value="0.8" selected>Âm lượng: To</option>
+            <option value="1.0">Âm lượng: Rất to</option>
+          </select>
+          <button type="button" class="timer-test-btn" id="btn-test-chime">🔊 Nghe thử</button>
         </div>
 
         <ul class="habit-list" id="habit-list"></ul>
+
+        <div class="mood-box">
+          <h3 class="card-title" style="font-size: 0.95rem; margin-bottom: 4px;">📝 Tâm trạng & Ghi chú hôm nay</h3>
+          <div class="mood-row" id="mood-row">
+            <button type="button" class="mood-btn" data-mood="😄">😄 Rất vui</button>
+            <button type="button" class="mood-btn" data-mood="🙂">🙂 Tốt</button>
+            <button type="button" class="mood-btn" data-mood="😐">😐 Bình thường</button>
+            <button type="button" class="mood-btn" data-mood="😔">😔 Hơi mệt</button>
+            <button type="button" class="mood-btn" data-mood="😫">😫 Căng thẳng</button>
+          </div>
+          <div class="mood-note-row">
+            <input type="text" id="mood-note-input" placeholder="Ghi chú 1 dòng về ngày hôm nay..." autocomplete="off" />
+            <button type="button" class="mood-save-btn" id="btn-save-mood">Lưu nhật ký</button>
+          </div>
+          <div class="mood-saved-msg" id="mood-saved-msg"></div>
+        </div>
 
         <div class="footer-actions">
           <span class="save-status">Tự động lưu trên máy & Google Sheet</span>
@@ -1553,6 +2426,8 @@
     const SAVINGS_STORAGE_KEY = "superapp_savings_goals_v1";
     const THEME_STORAGE_KEY = "superapp_theme_v1";
     const HABIT_STORAGE_KEY = "habit_tracker_data_v3";
+    const TIMER_SOUND_KEY = "superapp_timer_sound_v1";
+    const TIMER_VOL_KEY = "superapp_timer_volume_v1";
     const SYNC_STORAGE_KEY = "superapp_gsheet_config_v1";
 
     const defaultTransactions = [
@@ -1568,9 +2443,9 @@
     ];
 
     const defaultHabits = [
-      { id: 1, name: "Uống đủ 2L nước", done: false, streak: 0 },
-      { id: 2, name: "Đọc sách 15 phút", done: false, streak: 0 },
-      { id: 3, name: "Tập thể dục 20 phút", done: false, streak: 0 }
+      { id: 1, name: "Uống đủ 2L nước", done: false, streak: 0, bestStreak: 0, freq: "daily", cue: "Sau khi thức dậy", history: [false, false, false, false, false, false, false] },
+      { id: 2, name: "Đọc sách 15 phút", done: false, streak: 0, bestStreak: 0, freq: "daily", cue: "Trước khi đi ngủ", history: [false, false, false, false, false, false, false] },
+      { id: 3, name: "Tập thể dục 20 phút", done: false, streak: 0, bestStreak: 0, freq: "weekly3", cue: "Sau giờ làm việc", history: [false, false, false, false, false, false, false] }
     ];
 
     const defaultCategories = {
@@ -1593,6 +2468,10 @@
     let habitState = {
       dayNumber: 1,
       lastDate: new Date().toDateString(),
+      xp: 0,
+      dailyBonusAwarded: false,
+      moodLogs: {},
+      dailyLog: {},
       habits: defaultHabits
     };
     let syncConfig = { url: "", key: "" };
@@ -1822,6 +2701,11 @@
     const trendCanvasEl = document.getElementById("trend-chart");
     const txSearchEl = document.getElementById("tx-search");
     const txFilterCategoryEl = document.getElementById("tx-filter-category");
+    const healthTitleEl = document.getElementById("health-title");
+    const healthBadgeEl = document.getElementById("health-badge");
+    const healthSavingsRateEl = document.getElementById("health-savings-rate");
+    const healthDailyAvgEl = document.getElementById("health-daily-avg");
+    const healthAdviceEl = document.getElementById("health-advice");
     const txListEl = document.getElementById("tx-list");
     const btnExpense = document.getElementById("btn-expense");
     const btnIncome = document.getElementById("btn-income");
@@ -2199,6 +3083,64 @@
       }
     }
 
+    function renderFinancialHealth() {
+      const now = new Date();
+      const curMonth = now.getMonth() + 1;
+      const curYear = now.getFullYear();
+      const daysElapsed = Math.max(1, now.getDate());
+
+      healthTitleEl.textContent = `📈 Sức khỏe Tài chính (T${curMonth}/${curYear})`;
+
+      const monthTxs = transactions.filter((tx) => {
+        const ym = getTxYearMonth(tx);
+        return ym.month === curMonth && ym.year === curYear;
+      });
+
+      const monthIncome = monthTxs
+        .filter((t) => t.type === "income")
+        .reduce((sum, t) => sum + t.amount, 0);
+      const monthExpense = monthTxs
+        .filter((t) => t.type === "expense")
+        .reduce((sum, t) => sum + t.amount, 0);
+
+      const dailyAvg = Math.round(monthExpense / daysElapsed);
+      healthDailyAvgEl.textContent = `${displayMoney(dailyAvg)}/ngày`;
+
+      if (monthIncome <= 0) {
+        healthSavingsRateEl.textContent = monthExpense > 0 ? "Chưa có thu" : "0%";
+        healthBadgeEl.textContent = "Chưa đủ dữ liệu";
+        healthBadgeEl.style.background = isDarkMode ? "#0f172a" : "#f1f5f9";
+        healthBadgeEl.style.color = isDarkMode ? "#94a3b8" : "#475569";
+        healthAdviceEl.textContent = "Hãy ghi nhận khoản thu nhập tháng này để tính tỷ lệ tiết kiệm thực tế.";
+        return;
+      }
+
+      const rate = Math.round(((monthIncome - monthExpense) / monthIncome) * 100);
+      healthSavingsRateEl.textContent = `${rate}%`;
+
+      if (rate >= 30) {
+        healthBadgeEl.textContent = "🌟 Rất tốt";
+        healthBadgeEl.style.background = isDarkMode ? "rgba(16, 185, 129, 0.2)" : "#ecfdf5";
+        healthBadgeEl.style.color = "#059669";
+        healthAdviceEl.textContent = `Tuyệt vời! Bạn đang giữ lại được ${rate}% thu nhập trong tháng ${curMonth}.`;
+      } else if (rate >= 10) {
+        healthBadgeEl.textContent = "👍 Ổn định";
+        healthBadgeEl.style.background = isDarkMode ? "rgba(37, 99, 235, 0.2)" : "#eff6ff";
+        healthBadgeEl.style.color = "#2563eb";
+        healthAdviceEl.textContent = `Tỷ lệ tiết kiệm ở mức khá (${rate}%). Cố gắng duy trì đều đặn nhé!`;
+      } else if (rate >= 0) {
+        healthBadgeEl.textContent = "⚠️ Cần chú ý";
+        healthBadgeEl.style.background = isDarkMode ? "rgba(245, 158, 11, 0.2)" : "#fffbeb";
+        healthBadgeEl.style.color = "#d97706";
+        healthAdviceEl.textContent = `Chi tiêu đang sát mức thu nhập (chỉ giữ lại ${rate}%). Bạn nên rà soát lại các khoản chi nhỏ.`;
+      } else {
+        healthBadgeEl.textContent = "🚨 Đang bội chi";
+        healthBadgeEl.style.background = isDarkMode ? "rgba(239, 68, 68, 0.2)" : "#fef2f2";
+        healthBadgeEl.style.color = "#dc2626";
+        healthAdviceEl.textContent = `Tháng ${curMonth} bạn đang chi vượt thu nhập (${rate}%). Hãy kiểm soát lại ngay nhé!`;
+      }
+    }
+
     function renderWallet() {
       populateYearFilter();
       populateHistoryCategoryFilter();
@@ -2212,6 +3154,7 @@
         .reduce((sum, t) => sum + t.amount, 0);
       hubBalanceEl.textContent = displayMoney(allIncome - allExpense);
       hubExpenseMetaEl.textContent = `Tổng chi: ${displayMoney(allExpense)}`;
+      renderFinancialHealth();
 
       const filtered = getFilteredTransactions();
       const totalIncome = filtered
@@ -2350,15 +3293,277 @@
 
     txDateEl.value = getTodayISO();
 
-    // --- PHÂN HỆ 2: THÓI QUEN HẰNG NGÀY ---
+    // --- PHÂN HỆ 2: THÓI QUEN HẰNG NGÀY (NÂNG CẤP TOÀN DIỆN V2) ---
     const habitListEl = document.getElementById("habit-list");
     const progressTextEl = document.getElementById("progress-text");
+    const habitProgressFillEl = document.getElementById("habit-progress-fill");
+    const habitCelebrateEl = document.getElementById("habit-celebrate");
+    const habitLevelBadgeEl = document.getElementById("habit-level-badge");
+    const habitXpBadgeEl = document.getElementById("habit-xp-badge");
     const addHabitFormEl = document.getElementById("add-habit-form");
     const habitInputEl = document.getElementById("habit-input");
+    const habitFreqEl = document.getElementById("habit-freq");
+    const habitPeriodEl = document.getElementById("habit-period");
+    const habitTypeEl = document.getElementById("habit-type");
+    const habitTargetRowEl = document.getElementById("habit-target-row");
+    const habitTargetValEl = document.getElementById("habit-target-val");
+    const habitCueEl = document.getElementById("habit-cue");
     const dayBadgeEl = document.getElementById("day-badge");
     const nextDayBtnEl = document.getElementById("next-day-btn");
     const hubHabitProgressEl = document.getElementById("hub-habit-progress");
     const hubHabitDayEl = document.getElementById("hub-habit-day");
+    const moodNoteInputEl = document.getElementById("mood-note-input");
+    const btnSaveMood = document.getElementById("btn-save-mood");
+    const moodSavedMsgEl = document.getElementById("mood-saved-msg");
+
+    let activePeriodFilter = "all";
+    let activeTimerId = null;
+    let timerInterval = null;
+    let pausedTimerSeconds = {};
+
+    const timerSoundSelectEl = document.getElementById("timer-sound-select");
+    const timerVolumeSelectEl = document.getElementById("timer-volume-select");
+    const btnTestChimeEl = document.getElementById("btn-test-chime");
+
+    if (timerSoundSelectEl) {
+      const savedSound = localStorage.getItem(TIMER_SOUND_KEY);
+      if (savedSound) timerSoundSelectEl.value = savedSound;
+      timerSoundSelectEl.addEventListener("change", () => {
+        localStorage.setItem(TIMER_SOUND_KEY, timerSoundSelectEl.value);
+      });
+    }
+
+    if (timerVolumeSelectEl) {
+      const savedVol = localStorage.getItem(TIMER_VOL_KEY);
+      if (savedVol) timerVolumeSelectEl.value = savedVol;
+      timerVolumeSelectEl.addEventListener("change", () => {
+        localStorage.setItem(TIMER_VOL_KEY, timerVolumeSelectEl.value);
+      });
+    }
+
+    let sharedAudioCtx = null;
+
+    function getSharedAudioCtx() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!sharedAudioCtx || sharedAudioCtx.state === "closed") {
+        sharedAudioCtx = new AudioCtx();
+      }
+      return sharedAudioCtx;
+    }
+
+    function unlockAudioCtx() {
+      try {
+        const ctx = getSharedAudioCtx();
+        if (ctx && ctx.state === "suspended") {
+          return ctx.resume();
+        }
+      } catch (e) {}
+      return Promise.resolve();
+    }
+
+    function scheduleChimeNotes(ctx, soundType, vol) {
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(vol, ctx.currentTime);
+      const comp = ctx.createDynamicsCompressor();
+      master.connect(comp);
+      comp.connect(ctx.destination);
+
+      const now = ctx.currentTime + 0.02;
+
+      if (soundType === "chime") {
+        [587.33, 880].forEach((freq, i) => {
+          const t = now + i * 0.2;
+          ["triangle", "sine"].forEach((wave, wIdx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = wave;
+            osc.frequency.setValueAtTime(freq, t);
+            const peak = wIdx === 0 ? 0.55 : 0.4;
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.exponentialRampToValueAtTime(peak, t + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.7);
+            osc.connect(gain);
+            gain.connect(master);
+            osc.start(t);
+            osc.stop(t + 0.75);
+          });
+        });
+      } else if (soundType === "bell") {
+        [
+          { freq: 432, peak: 0.65, dur: 1.6 },
+          { freq: 864, peak: 0.3, dur: 1.1 },
+          { freq: 1296, peak: 0.15, dur: 0.7 }
+        ].forEach((part) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(part.freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(part.peak, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + part.dur);
+          osc.connect(gain);
+          gain.connect(master);
+          osc.start(now);
+          osc.stop(now + part.dur + 0.05);
+        });
+      } else if (soundType === "digital") {
+        const filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(2400, now);
+        filter.connect(master);
+
+        [0, 0.22, 0.44].forEach((offset) => {
+          const t = now + offset;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(987.77, t);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.exponentialRampToValueAtTime(0.45, t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+          osc.connect(gain);
+          gain.connect(filter);
+          osc.start(t);
+          osc.stop(t + 0.16);
+        });
+      } else if (soundType === "fanfare") {
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const t = now + i * 0.12;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, t);
+          const dur = i === 3 ? 0.85 : 0.35;
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.exponentialRampToValueAtTime(0.55, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(gain);
+          gain.connect(master);
+          osc.start(t);
+          osc.stop(t + dur + 0.05);
+        });
+      }
+    }
+
+    function playChimeSound() {
+      try {
+        const soundType = timerSoundSelectEl ? timerSoundSelectEl.value : "chime";
+        if (soundType === "mute") return;
+        const vol = timerVolumeSelectEl ? parseFloat(timerVolumeSelectEl.value) || 0.8 : 0.8;
+
+        const ctx = getSharedAudioCtx();
+        if (!ctx) return;
+        if (ctx.state === "suspended") {
+          ctx.resume().then(() => {
+            scheduleChimeNotes(ctx, soundType, vol);
+          }).catch(() => {});
+        } else {
+          scheduleChimeNotes(ctx, soundType, vol);
+        }
+      } catch (e) {}
+    }
+
+    if (btnTestChimeEl) {
+      btnTestChimeEl.addEventListener("click", () => {
+        const soundType = timerSoundSelectEl ? timerSoundSelectEl.value : "chime";
+        if (soundType === "mute") {
+          btnTestChimeEl.textContent = "🔇 Đang tắt tiếng";
+          setTimeout(() => { btnTestChimeEl.textContent = "🔊 Nghe thử"; }, 1000);
+          return;
+        }
+        playChimeSound();
+        btnTestChimeEl.textContent = "🔊 Đang phát...";
+        setTimeout(() => { btnTestChimeEl.textContent = "🔊 Nghe thử"; }, 900);
+      });
+    }
+
+    habitTypeEl.addEventListener("change", () => {
+      const t = habitTypeEl.value;
+      if (t === "check") {
+        habitTargetRowEl.style.display = "none";
+      } else {
+        habitTargetRowEl.style.display = "flex";
+        habitTargetValEl.value = t === "count" ? "8" : "15";
+        habitTargetValEl.placeholder = t === "count" ? "Số lần mục tiêu/ngày (vd: 8)" : "Số phút tập trung (vd: 15)";
+      }
+    });
+
+    document.querySelectorAll("#period-filter-row .filter-pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activePeriodFilter = btn.dataset.period;
+        document.querySelectorAll("#period-filter-row .filter-pill-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.period === activePeriodFilter);
+        });
+        renderHabits();
+      });
+    });
+
+    function stopActiveTimer(clearPaused) {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      if (clearPaused && activeTimerId !== null) {
+        delete pausedTimerSeconds[activeTimerId];
+      }
+      activeTimerId = null;
+    }
+
+    function formatTimer(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function normalizeHabit(h) {
+      const streak = Number(h.streak || 0);
+      const bestStreak = Math.max(Number(h.bestStreak || 0), streak);
+      const history = Array.isArray(h.history) && h.history.length === 7
+        ? h.history.slice()
+        : [false, false, false, false, false, false, Boolean(h.done)];
+      history[6] = h.skipped ? "skipped" : Boolean(h.done);
+      return {
+        id: h.id,
+        name: h.name,
+        done: Boolean(h.done),
+        skipped: Boolean(h.skipped),
+        streak: streak,
+        bestStreak: bestStreak,
+        freq: h.freq || "daily",
+        period: h.period || "anytime",
+        type: h.type || "check",
+        targetCount: Math.max(1, Number(h.targetCount || (h.type === "timer" ? 15 : 1))),
+        currentCount: Math.max(0, Number(h.currentCount || (h.done ? (h.targetCount || 1) : 0))),
+        cue: h.cue || "",
+        history: history
+      };
+    }
+
+    function getFreqLabel(freq) {
+      if (freq === "weekly3") return "3b/tuần";
+      if (freq === "weekly5") return "5b/tuần";
+      return "Hằng ngày";
+    }
+
+    function getPeriodLabel(period) {
+      if (period === "morning") return "🌅 Sáng";
+      if (period === "afternoon") return "☀️ Chiều";
+      if (period === "evening") return "🌙 Tối";
+      return "📌 Cả ngày";
+    }
+
+    function getWeeklyTarget(freq) {
+      if (freq === "weekly3") return 3;
+      if (freq === "weekly5") return 5;
+      return 7;
+    }
+
+    function getCurrentHabitDateKey() {
+      const baseDate = habitState.lastDate ? new Date(habitState.lastDate) : new Date();
+      const d = isNaN(baseDate.getTime()) ? new Date() : baseDate;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
 
     function loadHabitsLocal() {
       try {
@@ -2366,14 +3571,25 @@
         if (raw) {
           const saved = JSON.parse(raw);
           if (saved && Array.isArray(saved.habits)) {
-            habitState = saved;
+            habitState = {
+              dayNumber: saved.dayNumber || 1,
+              lastDate: saved.lastDate || new Date().toDateString(),
+              xp: Number(saved.xp || 0),
+              dailyBonusAwarded: Boolean(saved.dailyBonusAwarded),
+              moodLogs: saved.moodLogs || {},
+              dailyLog: saved.dailyLog || {},
+              habits: saved.habits.map(normalizeHabit)
+            };
             const today = new Date().toDateString();
             if (habitState.lastDate !== today) {
               advanceToNextDay(today);
             }
+            return;
           }
         }
       } catch (e) {}
+      habitState.moodLogs = habitState.moodLogs || {};
+      habitState.habits = habitState.habits.map(normalizeHabit);
     }
 
     function saveHabitsLocal() {
@@ -2388,41 +3604,130 @@
     }
 
     function advanceToNextDay(newDateString) {
-      habitState.dayNumber += 1;
+      stopActiveTimer(true);
+      pausedTimerSeconds = {};
+      habitState.dayNumber = (habitState.dayNumber || 1) + 1;
       habitState.lastDate = newDateString || new Date().toDateString();
-      habitState.habits = habitState.habits.map((h) => ({
-        ...h,
-        streak: h.done ? h.streak : 0,
-        done: false
-      }));
+      habitState.dailyBonusAwarded = false;
+      habitState.habits = habitState.habits.map((raw) => {
+        const h = normalizeHabit(raw);
+        const nextHistory = h.history.slice(1).concat([false]);
+        const weeklyDoneCount = h.history.filter((v) => v === true).length;
+        const target = getWeeklyTarget(h.freq);
+        // Giữ streak nếu đã làm, đang nghỉ phép (skipped), hoặc đạt mục tiêu tuần
+        const keepStreak = h.done || h.skipped || (h.freq !== "daily" && weeklyDoneCount >= target);
+        return {
+          ...h,
+          streak: keepStreak ? h.streak : 0,
+          done: false,
+          skipped: false,
+          currentCount: 0,
+          history: nextHistory
+        };
+      });
       saveHabits();
     }
 
+    function checkDailyBonus() {
+      const activeHabits = habitState.habits.filter((h) => !h.skipped);
+      const total = activeHabits.length;
+      const done = activeHabits.filter((h) => h.done).length;
+      if (total > 0 && done === total && !habitState.dailyBonusAwarded) {
+        habitState.xp = (habitState.xp || 0) + 20;
+        habitState.dailyBonusAwarded = true;
+      } else if (done < total && habitState.dailyBonusAwarded) {
+        habitState.xp = Math.max(0, (habitState.xp || 0) - 20);
+        habitState.dailyBonusAwarded = false;
+      }
+    }
+
+    function toggleHabitDone(habit, forceState) {
+      const prevDone = habit.done;
+      const nextDone = typeof forceState === "boolean" ? forceState : !prevDone;
+      if (prevDone === nextDone) return;
+
+      habit.done = nextDone;
+      habit.skipped = false;
+      habit.streak = nextDone ? habit.streak + 1 : Math.max(0, habit.streak - 1);
+      habit.bestStreak = Math.max(habit.bestStreak || 0, habit.streak);
+      if (habit.type === "count") {
+        habit.currentCount = nextDone ? habit.targetCount : 0;
+      }
+      habit.history[6] = nextDone;
+      habitState.xp = Math.max(0, (habitState.xp || 0) + (nextDone ? 10 : -10));
+      checkDailyBonus();
+      saveHabits();
+      renderHabits();
+    }
+
+    function renderMoodSection() {
+      habitState.moodLogs = habitState.moodLogs || {};
+      const dateKey = getCurrentHabitDateKey();
+      const entry = habitState.moodLogs[dateKey] || { mood: "", note: "" };
+      document.querySelectorAll("#mood-row .mood-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.mood === entry.mood);
+      });
+      if (document.activeElement !== moodNoteInputEl) {
+        moodNoteInputEl.value = entry.note || "";
+      }
+    }
+
     function renderHabits() {
-      dayBadgeEl.textContent = `Ngày ${habitState.dayNumber}`;
-      hubHabitDayEl.textContent = `Ngày ${habitState.dayNumber}`;
+      habitState.habits = habitState.habits.map(normalizeHabit);
+      const xp = Number(habitState.xp || 0);
+      const level = Math.floor(xp / 100) + 1;
+
+      const baseDate = habitState.lastDate ? new Date(habitState.lastDate) : new Date();
+      const safeBaseDate = isNaN(baseDate.getTime()) ? new Date() : baseDate;
+      const todayDD = String(safeBaseDate.getDate()).padStart(2, "0");
+      const todayMM = String(safeBaseDate.getMonth() + 1).padStart(2, "0");
+      const todayYYYY = safeBaseDate.getFullYear();
+      const todayFullStr = `${todayDD}/${todayMM}/${todayYYYY}`;
+
+      dayBadgeEl.textContent = `Ngày ${habitState.dayNumber} • ${todayFullStr}`;
+      hubHabitDayEl.textContent = `Ngày ${habitState.dayNumber} • ${todayFullStr}`;
+      habitLevelBadgeEl.textContent = `🏅 Cấp ${level}`;
+      habitXpBadgeEl.textContent = `⚡ ${xp} XP`;
+
+      const visibleHabits = habitState.habits.filter((h) => {
+        return activePeriodFilter === "all" || h.period === activePeriodFilter;
+      });
+
       habitListEl.innerHTML = "";
 
-      if (habitState.habits.length === 0) {
-        habitListEl.innerHTML = '<li class="empty-msg">Chưa có thói quen nào. Hãy thêm một việc ở trên nhé!</li>';
+      if (visibleHabits.length === 0) {
+        habitListEl.innerHTML = '<li class="empty-msg">Chưa có thói quen nào trong mục này. Hãy thêm mới ở trên nhé!</li>';
       } else {
-        habitState.habits.forEach((habit) => {
+        visibleHabits.forEach((habit) => {
           const li = document.createElement("li");
-          li.className = habit.done ? "habit-item completed" : "habit-item";
+          li.className = "habit-item" + (habit.done ? " completed" : "") + (habit.skipped ? " skipped" : "");
+
+          const topRow = document.createElement("div");
+          topRow.className = "habit-top-row";
 
           const leftDiv = document.createElement("div");
           leftDiv.className = "habit-left";
 
           const circleDiv = document.createElement("div");
           circleDiv.className = "checkbox-circle";
-          circleDiv.textContent = habit.done ? "✓" : "";
+          circleDiv.textContent = habit.done ? "✓" : (habit.skipped ? "—" : "");
 
           const nameSpan = document.createElement("span");
           nameSpan.className = "habit-name";
           nameSpan.textContent = habit.name;
 
+          const periodPill = document.createElement("span");
+          periodPill.className = "habit-freq-pill";
+          periodPill.textContent = getPeriodLabel(habit.period);
+
+          const freqPill = document.createElement("span");
+          freqPill.className = "habit-freq-pill";
+          freqPill.textContent = getFreqLabel(habit.freq);
+
           leftDiv.appendChild(circleDiv);
           leftDiv.appendChild(nameSpan);
+          leftDiv.appendChild(periodPill);
+          leftDiv.appendChild(freqPill);
 
           const rightDiv = document.createElement("div");
           rightDiv.className = "habit-right";
@@ -2431,6 +3736,23 @@
           streakSpan.className = "streak-badge";
           streakSpan.textContent = `🔥 ${habit.streak} ngày`;
 
+          const skipBtn = document.createElement("button");
+          skipBtn.type = "button";
+          skipBtn.className = "habit-skip-btn" + (habit.skipped ? " active" : "");
+          skipBtn.textContent = habit.skipped ? "🛌 Nghỉ phép" : "⏭ Bỏ qua";
+          skipBtn.title = "Tạm bỏ qua hôm nay mà không mất chuỗi ngày";
+          skipBtn.addEventListener("click", (event) => {
+            event.stopPropagation();
+            if (habit.done) {
+              toggleHabitDone(habit, false);
+            }
+            habit.skipped = !habit.skipped;
+            habit.history[6] = habit.skipped ? "skipped" : false;
+            checkDailyBonus();
+            saveHabits();
+            renderHabits();
+          });
+
           const deleteBtn = document.createElement("button");
           deleteBtn.type = "button";
           deleteBtn.className = "delete-btn";
@@ -2438,47 +3760,383 @@
           deleteBtn.textContent = "✕";
           deleteBtn.addEventListener("click", (event) => {
             event.stopPropagation();
+            if (activeTimerId === habit.id) stopActiveTimer();
             habitState.habits = habitState.habits.filter((h) => h.id !== habit.id);
+            checkDailyBonus();
             saveHabits();
             renderHabits();
           });
 
           rightDiv.appendChild(streakSpan);
+          rightDiv.appendChild(skipBtn);
           rightDiv.appendChild(deleteBtn);
 
-          li.appendChild(leftDiv);
-          li.appendChild(rightDiv);
+          topRow.appendChild(leftDiv);
+          topRow.appendChild(rightDiv);
+          li.appendChild(topRow);
+
+          if (habit.cue) {
+            const cueLine = document.createElement("div");
+            cueLine.className = "habit-cue-line";
+            cueLine.textContent = `💡 Ngữ cảnh: ${habit.cue}`;
+            li.appendChild(cueLine);
+          }
+
+          // Thanh điều khiển riêng cho kiểu Đếm (+1) hoặc Hẹn giờ (Timer)
+          if (habit.type === "count" || habit.type === "timer") {
+            const ctrlRow = document.createElement("div");
+            ctrlRow.className = "habit-bottom-row";
+            const ctrlWrap = document.createElement("div");
+            ctrlWrap.className = "habit-action-controls";
+
+            if (habit.type === "count") {
+              const countBtn = document.createElement("button");
+              countBtn.type = "button";
+              countBtn.className = "habit-count-btn";
+              countBtn.textContent = `🔢 ${habit.currentCount} / ${habit.targetCount} (+1)`;
+              countBtn.addEventListener("click", (event) => {
+                event.stopPropagation();
+                if (habit.skipped) return;
+                habit.currentCount = Math.min(habit.targetCount, (habit.currentCount || 0) + 1);
+                if (habit.currentCount >= habit.targetCount && !habit.done) {
+                  toggleHabitDone(habit, true);
+                } else {
+                  saveHabits();
+                  renderHabits();
+                }
+              });
+              ctrlWrap.appendChild(countBtn);
+            } else if (habit.type === "timer") {
+              const isRunning = activeTimerId === habit.id;
+              const fullSec = habit.targetCount * 60;
+              const savedSec = pausedTimerSeconds[habit.id];
+              const hasPaused = typeof savedSec === "number" && savedSec > 0 && savedSec < fullSec;
+              const displaySec = hasPaused ? savedSec : fullSec;
+
+              const timerBtn = document.createElement("button");
+              timerBtn.type = "button";
+              timerBtn.className = "habit-timer-btn" + (isRunning ? " running" : "");
+              if (isRunning) {
+                timerBtn.textContent = `⏸ ${formatTimer(displaySec)}`;
+              } else if (hasPaused) {
+                timerBtn.textContent = `▶ Tiếp tục ${formatTimer(displaySec)}`;
+              } else {
+                timerBtn.textContent = `▶ Tập trung ${habit.targetCount}p`;
+              }
+
+              timerBtn.addEventListener("click", (event) => {
+                event.stopPropagation();
+                unlockAudioCtx();
+                if (habit.skipped) {
+                  habit.skipped = false;
+                  habit.history[6] = false;
+                }
+                if (activeTimerId === habit.id) {
+                  stopActiveTimer(false);
+                  renderHabits();
+                } else {
+                  stopActiveTimer(false);
+                  activeTimerId = habit.id;
+                  if (typeof pausedTimerSeconds[habit.id] !== "number" || pausedTimerSeconds[habit.id] <= 0) {
+                    pausedTimerSeconds[habit.id] = fullSec;
+                  }
+                  renderHabits();
+                  timerInterval = setInterval(() => {
+                    pausedTimerSeconds[habit.id] = (pausedTimerSeconds[habit.id] || 0) - 1;
+                    if (pausedTimerSeconds[habit.id] <= 0) {
+                      const finishedHabit = habitState.habits.find((x) => x.id === activeTimerId);
+                      stopActiveTimer(true);
+                      playChimeSound();
+                      if (finishedHabit && !finishedHabit.done) {
+                        toggleHabitDone(finishedHabit, true);
+                      } else {
+                        renderHabits();
+                      }
+                    } else {
+                      renderHabits();
+                    }
+                  }, 1000);
+                }
+              });
+              ctrlWrap.appendChild(timerBtn);
+
+              if (hasPaused && !isRunning) {
+                const resetBtn = document.createElement("button");
+                resetBtn.type = "button";
+                resetBtn.className = "habit-skip-btn";
+                resetBtn.textContent = "↺ Đặt lại";
+                resetBtn.title = "Đặt lại thời gian ban đầu";
+                resetBtn.addEventListener("click", (event) => {
+                  event.stopPropagation();
+                  delete pausedTimerSeconds[habit.id];
+                  renderHabits();
+                });
+                ctrlWrap.appendChild(resetBtn);
+              }
+            }
+
+            ctrlRow.appendChild(ctrlWrap);
+            li.appendChild(ctrlRow);
+          }
+
+          const bottomRow = document.createElement("div");
+          bottomRow.className = "habit-bottom-row";
+
+          const dotsWrap = document.createElement("div");
+          dotsWrap.className = "week-dots";
+          dotsWrap.title = "Lịch sử 7 ngày gần nhất";
+          habit.history.forEach((val, idx) => {
+            const d = new Date(safeBaseDate);
+            d.setDate(safeBaseDate.getDate() - (6 - idx));
+            const dd = String(d.getDate()).padStart(2, "0");
+            const mm = String(d.getMonth() + 1).padStart(2, "0");
+            const yyyy = d.getFullYear();
+
+            const col = document.createElement("div");
+            col.className = "week-day-col";
+            const statusText = val === true ? "Đã hoàn thành" : (val === "skipped" ? "Nghỉ phép" : "Chưa làm");
+            col.title = `${dd}/${mm}/${yyyy}: ${statusText}`;
+
+            const dot = document.createElement("span");
+            dot.className = "week-dot" + (val === true ? " done" : (val === "skipped" ? " skipped" : "")) + (idx === 6 ? " today" : "");
+            dot.textContent = val === true ? "✓" : (val === "skipped" ? "—" : "");
+
+            const lbl = document.createElement("span");
+            lbl.className = "week-day-label";
+            lbl.textContent = `${dd}/${mm}`;
+
+            col.appendChild(dot);
+            col.appendChild(lbl);
+            dotsWrap.appendChild(col);
+          });
+
+          const doneDays = habit.history.filter((v) => v === true).length;
+          const activeDays = habit.history.filter((v) => v !== "skipped").length;
+          const consistencyPct = activeDays > 0 ? Math.round((doneDays / activeDays) * 100) : 100;
+
+          const statsMeta = document.createElement("div");
+          statsMeta.className = "habit-stats-meta";
+          statsMeta.textContent = `Đều đặn: ${consistencyPct}% • 🏆 Kỷ lục: ${habit.bestStreak} ngày`;
+
+          bottomRow.appendChild(dotsWrap);
+          bottomRow.appendChild(statsMeta);
+          li.appendChild(bottomRow);
 
           li.addEventListener("click", () => {
-            habit.done = !habit.done;
-            habit.streak = habit.done ? habit.streak + 1 : Math.max(0, habit.streak - 1);
-            saveHabits();
-            renderHabits();
+            if (habit.skipped) {
+              habit.skipped = false;
+              habit.history[6] = false;
+            }
+            toggleHabitDone(habit);
           });
 
           habitListEl.appendChild(li);
         });
       }
 
-      const completedCount = habitState.habits.filter((h) => h.done).length;
-      const totalCount = habitState.habits.length;
-      progressTextEl.textContent = `${completedCount} / ${totalCount}`;
+      const activeHabits = habitState.habits.filter((h) => !h.skipped);
+      const completedCount = activeHabits.filter((h) => h.done).length;
+      const totalCount = activeHabits.length;
+      const pct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+
+      progressTextEl.textContent = `${completedCount} / ${totalCount} (${pct}%)`;
+      habitProgressFillEl.style.width = `${pct}%`;
+      habitCelebrateEl.classList.toggle("show", totalCount > 0 && completedCount === totalCount);
       hubHabitProgressEl.textContent = `${completedCount} / ${totalCount}`;
+
+      habitState.dailyLog = habitState.dailyLog || {};
+      const todayKey = getCurrentHabitDateKey();
+      habitState.dailyLog[todayKey] = { done: completedCount, total: totalCount, pct: pct };
+
+      renderMoodSection();
+      renderHabitHeatmap();
     }
+
+    function formatDateKeyISO(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function renderHabitHeatmap() {
+      const gridEl = document.getElementById("habit-heatmap-grid");
+      const badgeEl = document.getElementById("heatmap-summary-badge");
+      const detailEl = document.getElementById("heatmap-detail-text");
+      if (!gridEl) return;
+
+      const baseDate = habitState.lastDate ? new Date(habitState.lastDate) : new Date();
+      const safeBase = isNaN(baseDate.getTime()) ? new Date() : baseDate;
+      const dailyLog = habitState.dailyLog || {};
+
+      // Tự động lấp 6 ngày gần nhất từ mảng history nếu dailyLog chưa có
+      const resolvedLog = { ...dailyLog };
+      for (let idx = 0; idx < 6; idx++) {
+        const d = new Date(safeBase);
+        d.setDate(safeBase.getDate() - (6 - idx));
+        const key = formatDateKeyISO(d);
+        if (!resolvedLog[key] && habitState.habits.length > 0) {
+          let active = 0;
+          let done = 0;
+          habitState.habits.forEach((h) => {
+            const val = Array.isArray(h.history) ? h.history[idx] : false;
+            if (val !== "skipped") {
+              active++;
+              if (val === true) done++;
+            }
+          });
+          if (done > 0) {
+            const pct = active > 0 ? Math.round((done / active) * 100) : 0;
+            resolvedLog[key] = { done, total: active, pct };
+          }
+        }
+      }
+
+      const monthsEl = document.getElementById("habit-heatmap-months");
+      const scrollEl = document.getElementById("heatmap-scroll");
+
+      gridEl.innerHTML = "";
+      if (monthsEl) monthsEl.innerHTML = "";
+
+      let activeDayCount = 0;
+      const todayKey = formatDateKeyISO(safeBase);
+
+      // Ngày bắt đầu là 364 ngày trước (tổng 365 ngày tính cả hôm nay)
+      const startDate = new Date(safeBase);
+      startDate.setDate(safeBase.getDate() - 364);
+      // Quy đổi thứ trong tuần theo T2=0 .. CN=6
+      const startWeekday = (startDate.getDay() + 6) % 7;
+
+      // Thêm ô trống căn đầu tuần để hàng 1 luôn là Thứ 2
+      for (let p = 0; p < startWeekday; p++) {
+        const pad = document.createElement("span");
+        pad.className = "heatmap-cell empty-pad";
+        pad.setAttribute("aria-hidden", "true");
+        gridEl.appendChild(pad);
+      }
+
+      let lastMonthMarked = -1;
+      const totalCells = startWeekday + 365;
+      const totalCols = Math.ceil(totalCells / 7);
+      const colMonthMap = new Array(totalCols).fill("");
+
+      for (let offset = 364; offset >= 0; offset--) {
+        const d = new Date(safeBase);
+        d.setDate(safeBase.getDate() - offset);
+        const key = formatDateKeyISO(d);
+        const dd = String(d.getDate()).padStart(2, "0");
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const yyyy = d.getFullYear();
+
+        const dayIdx = 364 - offset;
+        const colIdx = Math.floor((startWeekday + dayIdx) / 7);
+        const monthNum = d.getMonth() + 1;
+        if (monthNum !== lastMonthMarked && (dayIdx === 0 || d.getDate() <= 7)) {
+          colMonthMap[colIdx] = `Th${monthNum}`;
+          lastMonthMarked = monthNum;
+        }
+
+        const entry = resolvedLog[key];
+        const pct = entry ? Number(entry.pct || 0) : 0;
+        const done = entry ? Number(entry.done || 0) : 0;
+        const total = entry ? Number(entry.total || 0) : 0;
+
+        let lvClass = "";
+        if (pct >= 100) lvClass = "lv-4";
+        else if (pct >= 70) lvClass = "lv-3";
+        else if (pct >= 40) lvClass = "lv-2";
+        else if (pct > 0) lvClass = "lv-1";
+
+        if (pct > 0) activeDayCount++;
+
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "heatmap-cell" + (lvClass ? " " + lvClass : "") + (key === todayKey ? " today" : "");
+
+        const labelText = entry
+          ? `${dd}/${mm}/${yyyy}: ${done}/${total} thói quen (${pct}%)`
+          : `${dd}/${mm}/${yyyy}: Chưa có dữ liệu`;
+        cell.title = labelText;
+        cell.setAttribute("aria-label", labelText);
+
+        cell.addEventListener("click", () => {
+          if (detailEl) detailEl.textContent = `📅 ${labelText}`;
+        });
+
+        gridEl.appendChild(cell);
+      }
+
+      if (monthsEl) {
+        colMonthMap.forEach((lbl) => {
+          const span = document.createElement("span");
+          span.className = "heatmap-month-label";
+          span.textContent = lbl;
+          monthsEl.appendChild(span);
+        });
+      }
+
+      if (scrollEl) {
+        scrollEl.scrollLeft = scrollEl.scrollWidth;
+      }
+
+      if (badgeEl) {
+        badgeEl.textContent = `${activeDayCount} / 365 ngày tích cực`;
+      }
+      if (detailEl) {
+        const todayEntry = resolvedLog[todayKey];
+        const todayPct = todayEntry ? todayEntry.pct : 0;
+        detailEl.textContent = `📅 Hôm nay: ${todayEntry ? `${todayEntry.done}/${todayEntry.total}` : "0/0"} (${todayPct}%) • Kéo ngang hoặc chạm ô để xem từng ngày`;
+      }
+    }
+
+    document.querySelectorAll("#mood-row .mood-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        habitState.moodLogs = habitState.moodLogs || {};
+        const key = getCurrentHabitDateKey();
+        const prev = habitState.moodLogs[key] || { mood: "", note: "" };
+        habitState.moodLogs[key] = { ...prev, mood: btn.dataset.mood };
+        moodSavedMsgEl.textContent = `Đã chọn tâm trạng ${btn.dataset.mood} cho hôm nay`;
+        saveHabits();
+        renderMoodSection();
+      });
+    });
+
+    btnSaveMood.addEventListener("click", () => {
+      habitState.moodLogs = habitState.moodLogs || {};
+      const key = getCurrentHabitDateKey();
+      const prev = habitState.moodLogs[key] || { mood: "", note: "" };
+      habitState.moodLogs[key] = { ...prev, note: moodNoteInputEl.value.trim() };
+      moodSavedMsgEl.textContent = "Đã lưu nhật ký hôm nay!";
+      saveHabits();
+      renderMoodSection();
+    });
 
     addHabitFormEl.addEventListener("submit", (event) => {
       event.preventDefault();
       const text = habitInputEl.value.trim();
       if (!text) return;
 
+      const t = habitTypeEl.value || "check";
+      const targetVal = t === "check" ? 1 : Math.max(1, Number(habitTargetValEl.value || 1));
+
       habitState.habits.push({
         id: Date.now(),
         name: text,
         done: false,
-        streak: 0
+        skipped: false,
+        streak: 0,
+        bestStreak: 0,
+        freq: habitFreqEl.value || "daily",
+        period: habitPeriodEl.value || "anytime",
+        type: t,
+        targetCount: targetVal,
+        currentCount: 0,
+        cue: habitCueEl.value.trim(),
+        history: [false, false, false, false, false, false, false]
       });
 
       habitInputEl.value = "";
+      habitCueEl.value = "";
+      habitTypeEl.value = "check";
+      habitTargetRowEl.style.display = "none";
+      checkDailyBonus();
       saveHabits();
       renderHabits();
     });
