@@ -913,6 +913,28 @@
       background-color: #e2e8f0;
     }
 
+    .next-day-error {
+      display: none;
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #dc2626;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .next-day-error.show {
+      display: block;
+    }
+
+    body.dark-mode .next-day-error {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(248, 113, 113, 0.4);
+      color: #fca5a5;
+    }
+
     /* Quỹ Tiết Kiệm & Mục tiêu */
     .goal-form {
       display: grid;
@@ -2414,6 +2436,7 @@
           <span class="save-status">Tự động lưu trên máy & Google Sheet</span>
           <button type="button" class="next-day-btn" id="next-day-btn">Sang ngày mới ⏭</button>
         </div>
+        <div class="next-day-error" id="next-day-error" role="alert"></div>
       </section>
     </main>
   </div>
@@ -4141,8 +4164,31 @@
       renderHabits();
     });
 
+    const nextDayErrorEl = document.getElementById("next-day-error");
+    let nextDayErrorTimer = null;
+
     nextDayBtnEl.addEventListener("click", () => {
-      advanceToNextDay();
+      const now = new Date();
+      const realTodayKey = formatDateKeyISO(now);
+      const currentHabitKey = getCurrentHabitDateKey();
+
+      if (currentHabitKey === realTodayKey) {
+        const dd = String(now.getDate()).padStart(2, "0");
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const yyyy = now.getFullYear();
+        if (nextDayErrorEl) {
+          nextDayErrorEl.textContent = `⚠️ Hôm nay là ngày ${dd}/${mm}/${yyyy} nên chưa thể chuyển ngày mới được`;
+          nextDayErrorEl.classList.add("show");
+          if (nextDayErrorTimer) clearTimeout(nextDayErrorTimer);
+          nextDayErrorTimer = setTimeout(() => {
+            nextDayErrorEl.classList.remove("show");
+          }, 4500);
+        }
+        return;
+      }
+
+      if (nextDayErrorEl) nextDayErrorEl.classList.remove("show");
+      advanceToNextDay(now.toDateString());
       renderHabits();
     });
 
