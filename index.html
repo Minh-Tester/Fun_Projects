@@ -677,6 +677,84 @@
       gap: 10px;
     }
 
+    .tx-pagination {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .tx-pagination.show {
+      display: flex;
+    }
+
+    .tx-page-info {
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+
+    .tx-page-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tx-page-btn {
+      background: #f8fafc;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tx-page-btn:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+
+    .tx-page-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+
+    .tx-page-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    body.dark-mode .tx-pagination {
+      border-top-color: #334155;
+    }
+
+    body.dark-mode .tx-page-info {
+      color: #94a3b8;
+    }
+
+    body.dark-mode .tx-page-btn {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-color: #334155;
+    }
+
+    body.dark-mode .tx-page-btn:hover:not(:disabled) {
+      background: #1e293b;
+    }
+
+    body.dark-mode .tx-page-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+
     .tx-item {
       display: flex;
       justify-content: space-between;
@@ -2252,6 +2330,7 @@
           </select>
         </div>
         <ul class="tx-list" id="tx-list"></ul>
+        <div class="tx-pagination" id="tx-pagination" aria-label="Phân trang lịch sử giao dịch"></div>
       </section>
     </main>
 
@@ -2730,6 +2809,9 @@
     const healthDailyAvgEl = document.getElementById("health-daily-avg");
     const healthAdviceEl = document.getElementById("health-advice");
     const txListEl = document.getElementById("tx-list");
+    const txPaginationEl = document.getElementById("tx-pagination");
+    const TX_PER_PAGE = 10;
+    let currentTxPage = 1;
     const btnExpense = document.getElementById("btn-expense");
     const btnIncome = document.getElementById("btn-income");
     const chartWrapperEl = document.getElementById("chart-wrapper");
@@ -3208,6 +3290,10 @@
       txListEl.innerHTML = "";
       if (historyList.length === 0) {
         txListEl.innerHTML = '<li class="empty-msg">Không có giao dịch nào phù hợp với bộ lọc hiện tại.</li>';
+        if (txPaginationEl) {
+          txPaginationEl.innerHTML = "";
+          txPaginationEl.classList.remove("show");
+        }
         return;
       }
 
@@ -3218,7 +3304,14 @@
         return (b.id || 0) - (a.id || 0);
       });
 
-      sorted.forEach((tx) => {
+      const totalPages = Math.max(1, Math.ceil(sorted.length / TX_PER_PAGE));
+      if (currentTxPage > totalPages) currentTxPage = totalPages;
+      if (currentTxPage < 1) currentTxPage = 1;
+
+      const startIdx = (currentTxPage - 1) * TX_PER_PAGE;
+      const pageItems = sorted.slice(startIdx, startIdx + TX_PER_PAGE);
+
+      pageItems.forEach((tx) => {
         const li = document.createElement("li");
         li.className = "tx-item";
 
@@ -3261,6 +3354,67 @@
         li.appendChild(rightDiv);
         txListEl.appendChild(li);
       });
+
+      if (txPaginationEl) {
+        if (totalPages <= 1) {
+          txPaginationEl.innerHTML = "";
+          txPaginationEl.classList.remove("show");
+        } else {
+          const endIdx = Math.min(startIdx + pageItems.length, sorted.length);
+          txPaginationEl.innerHTML = "";
+          txPaginationEl.classList.add("show");
+
+          const info = document.createElement("span");
+          info.className = "tx-page-info";
+          info.textContent = `Hiển thị ${startIdx + 1}–${endIdx} / ${sorted.length} giao dịch (Trang ${currentTxPage}/${totalPages})`;
+
+          const controls = document.createElement("div");
+          controls.className = "tx-page-controls";
+
+          const prevBtn = document.createElement("button");
+          prevBtn.type = "button";
+          prevBtn.className = "tx-page-btn";
+          prevBtn.textContent = "← Trước";
+          prevBtn.disabled = currentTxPage === 1;
+          prevBtn.addEventListener("click", () => {
+            if (currentTxPage > 1) {
+              currentTxPage--;
+              renderWallet();
+            }
+          });
+          controls.appendChild(prevBtn);
+
+          for (let p = 1; p <= totalPages; p++) {
+            const pBtn = document.createElement("button");
+            pBtn.type = "button";
+            pBtn.className = "tx-page-btn" + (p === currentTxPage ? " active" : "");
+            pBtn.textContent = String(p);
+            pBtn.addEventListener("click", () => {
+              if (currentTxPage !== p) {
+                currentTxPage = p;
+                renderWallet();
+              }
+            });
+            controls.appendChild(pBtn);
+          }
+
+          const nextBtn = document.createElement("button");
+          nextBtn.type = "button";
+          nextBtn.className = "tx-page-btn";
+          nextBtn.textContent = "Sau →";
+          nextBtn.disabled = currentTxPage === totalPages;
+          nextBtn.addEventListener("click", () => {
+            if (currentTxPage < totalPages) {
+              currentTxPage++;
+              renderWallet();
+            }
+          });
+          controls.appendChild(nextBtn);
+
+          txPaginationEl.appendChild(info);
+          txPaginationEl.appendChild(controls);
+        }
+      }
     }
 
     btnExpense.addEventListener("click", () => setTransactionType("expense"));
@@ -3293,24 +3447,33 @@
       txAmountEl.value = "";
       txNoteEl.value = "";
       txDateEl.value = getTodayISO();
+      currentTxPage = 1;
       saveTransactions();
       renderWallet();
       renderSavings();
     });
 
-    filterMonthEl.addEventListener("change", renderWallet);
-    filterYearEl.addEventListener("change", renderWallet);
+    filterMonthEl.addEventListener("change", () => {
+      currentTxPage = 1;
+      renderWallet();
+    });
+    filterYearEl.addEventListener("change", () => {
+      currentTxPage = 1;
+      renderWallet();
+    });
 
     btnFilterThisMonth.addEventListener("click", () => {
       const now = new Date();
       filterYearEl.value = String(now.getFullYear());
       filterMonthEl.value = String(now.getMonth() + 1);
+      currentTxPage = 1;
       renderWallet();
     });
 
     btnFilterAll.addEventListener("click", () => {
       filterYearEl.value = "all";
       filterMonthEl.value = "all";
+      currentTxPage = 1;
       renderWallet();
     });
 
@@ -4287,8 +4450,14 @@
       });
     });
 
-    txSearchEl.addEventListener("input", renderWallet);
-    txFilterCategoryEl.addEventListener("change", renderWallet);
+    txSearchEl.addEventListener("input", () => {
+      currentTxPage = 1;
+      renderWallet();
+    });
+    txFilterCategoryEl.addEventListener("change", () => {
+      currentTxPage = 1;
+      renderWallet();
+    });
 
     // --- PHÂN HỆ 3: QUỸ TIẾT KIỆM & MỤC TIÊU ---
     const savingsTotalAmountEl = document.getElementById("savings-total-amount");
